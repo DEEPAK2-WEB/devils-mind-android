@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Devil's Mind</title>
+<meta name="claude:search" content="Devil's Mind is a mobile puzzle game by Deepak Vishwakarma with 50 tricky levels. You tap, drag, hold and swipe to outsmart a devil, with hints, achievements and a daily challenge. Black and blood-red theme.">
+<style>
+@font-face{font-family:"Pirata One";src:url(fonts/pirata.woff2)}@font-face{font-family:Nunito;font-weight:600;src:url(fonts/nunito600.woff2)}@font-face{font-family:Nunito;font-weight:900;src:url(fonts/nunito900.woff2)}
+:root{color-scheme:dark;--red:#e0142f;--bone:#f6e9e4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(circle at 50% 0,#4a0410,#080203 62%) fixed #080203;color:var(--bone);font:600 16px/1.45 Nunito,sans-serif;overflow-x:hidden;min-height:100vh}
+#app{max-width:460px;margin:auto;padding:12px;text-align:center}
+h1,h2{font-family:'Pirata One',serif;font-weight:400;color:var(--red);text-shadow:0 0 18px #ff1f3d99}
+h1{font-size:clamp(3rem,17vw,4.6rem);line-height:1}
+button{font:900 1rem Nunito,sans-serif;color:var(--bone);background:#1d080c;border:1px solid #8c1424;border-radius:12px;padding:12px;min-height:48px;cursor:pointer}
+button:active{transform:scale(.95)}button:focus-visible{outline:3px solid #ff8a3c}button:disabled{opacity:.35}
+.main{background:linear-gradient(#e0142f,#790515);border:0;box-shadow:0 0 22px #e0142f77}
+.col{display:grid;gap:10px;margin:14px 0}.row{display:flex;gap:6px;justify-content:center;margin:8px 0}.row button{flex:1}
+.cr{margin:14px auto;font-size:.7rem;color:#c99}.cr b{display:block;font:1.5rem 'Pirata One',serif;color:#ffb347;text-shadow:0 0 12px #ff5a1f}
+.dev{width:130px;margin:6px auto;display:block;animation:float 3s ease-in-out infinite}
+.eye{fill:#ffe600;filter:drop-shadow(0 0 5px #ffe600);animation:blink 4s infinite}
+@keyframes float{50%{transform:translateY(-8px)}}@keyframes blink{96%{opacity:.1}}
+#q{font-size:1.12rem;min-height:3.2em;margin:8px 0}
+#stage{position:relative;height:min(56vh,460px);border:1px solid #6d0f1d;border-radius:20px;background:radial-gradient(#22070c,#0c0304);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.it{position:absolute;transform:translate(-50%,-50%);line-height:1;cursor:pointer;touch-action:none;white-space:nowrap}
+.box{font-size:1.1rem!important;background:#2b0a11;border:2px solid var(--red);border-radius:12px;padding:12px 16px}
+input{width:100%;font:900 1.3rem Nunito;text-align:center;padding:10px;border-radius:12px;border:2px solid var(--red);background:#130507;color:#fff}
+#msg{position:fixed;inset:0;background:#080203ee;display:flex;flex-direction:column;justify-content:center;padding:24px;z-index:9;animation:pop .35s}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.drop{position:fixed;top:-30px;font-size:24px;animation:fall 2s ease-in forwards;z-index:10;pointer-events:none}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.it{min-width:40px;min-height:36px;display:flex;align-items:center;justify-content:center}
+body{touch-action:manipulation}#stage{height:min(52vh,460px);height:min(52svh,460px);min-height:300px}#stage input{user-select:text;-webkit-user-select:text}
+#msg{overflow:auto}#msg .dev{width:100px}
+.say{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:6px;min-height:58px}.say .dev{width:58px;margin:0;flex:none}
+.mouth,.eye{transform-box:fill-box;transform-origin:center}
+.laugh{animation:laugh .22s 6}@keyframes laugh{50%{transform:translateY(-7px) rotate(7deg)}}
+.rage{animation:sh .25s 5}.rage ellipse{fill:#ff6a00}.rage .eye{fill:#fff}.rage .mouth{transform:rotate(180deg)}
+.bored{animation:float 6s infinite}.bored .eye{transform:scaleY(.35)}
+.map{display:flex;flex-direction:column;gap:10px;margin:12px 0}.map h2{font-size:1.5rem}
+.node{width:62px;height:62px;border-radius:50%;align-self:center;position:relative;flex:none}
+.node.boss{width:150px;border-radius:18px;border-color:#ffb347}.node.now{box-shadow:0 0 0 4px #ffb347,0 0 24px #ff5a1f}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const CR='<div class="cr">CREATED BY<b>DEEPAK VISHWAKARMA</b></div>';
+const DEV='<svg class="dev" viewBox="0 0 100 95" aria-label="Devil"><path d="M22 34Q2 22 12 2Q18 20 38 20ZM78 34Q98 22 88 2Q82 20 62 20Z" fill="#790515"/><ellipse cx="50" cy="53" rx="35" ry="38" fill="#c90f28"/><path class="eye" d="M28 42l17 9q-12 6-17-9M72 42l-17 9q12 6 17-9"/><path class="mouth" d="M29 66Q50 88 71 66Q50 74 29 66" fill="#1a0004"/><path d="M38 70l4 8 4-6M54 72l4 6 4-8" fill="#fff"/></svg>';
+const fresh=()=>({open:1,done:{},hints:5,score:0,daily:'',mute:false,fails:0,clean:0,nh:0,nomusic:false,found:[]});
+let S=fresh();try{Object.assign(S,JSON.parse(localStorage.getItem('devilsmind')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('devilsmind',JSON.stringify(S))}catch(e){}};
+let AC;function snd(fs){if(S.mute)return;try{AC=AC||new AudioContext();AC.resume();fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.11;o.type='sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
+const rnd=n=>Math.floor(Math.random()*n);
+function tone(f,dur,vol,type,delay=0){try{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+delay;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*.2);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur)}catch(e){}}
+function laugh(){if(S.mute||!AC)return;[220,205,190,175,150].forEach((f,i)=>tone(f,.13,.09,'sawtooth',i*.15))}
+let beat=0;setInterval(()=>{if(S.nomusic||!AC||document.hidden)return;const n=[110,130.8,123.5,98][beat++%4];tone(n,2.4,.05,'sine');tone(n*1.5,2.4,.02,'triangle');if(beat%3==0)tone(n*4.75,1.2,.012,'sine',.8)},2200);
+addEventListener('pointerdown',()=>{try{AC=AC||new AudioContext();AC.resume()}catch(e){}});
+
+/* ---------- level engine ---------- */
+let G=null,timers=[],els={};
+const clear=()=>{timers.forEach(clearInterval);timers=[]};
+const after=(ms,f)=>timers.push(setTimeout(f,ms));
+const every=(ms,f)=>timers.push(setInterval(f,ms));
+/* E(key, content, x%, y%, {s:font px, tap, drag, drop, box, hide}) */
+function E(k,html,x,y,o={}){const e=document.createElement('div');e.className='it'+(o.box?' box':'');e.innerHTML=html;Object.assign(e,{x,y,o});e.style.fontSize=(o.s||52)+'px';if(o.hide)e.style.opacity=0;put(e,x,y);$('#stage').appendChild(e);els[k]=e;
+ let p=null;
+ e.onpointerdown=ev=>{ev.preventDefault();try{e.setPointerCapture(ev.pointerId)}catch(_){}p={cx:ev.clientX,cy:ev.clientY,x:e.x,y:e.y,moved:false};o.down&&o.down(e)};
+ e.onpointermove=ev=>{if(!p)return;const r=$('#stage').getBoundingClientRect(),dx=ev.clientX-p.cx,dy=ev.clientY-p.cy;if(Math.abs(dx)+Math.abs(dy)>8)p.moved=true;if(o.drag&&p.moved){put(e,Math.max(2,Math.min(98,p.x+dx/r.width*100)),Math.max(3,Math.min(97,p.y+dy/r.height*100)));o.move&&o.move(e)}else if(o.swipe&&p.moved)o.swipe(Math.abs(dx))};
+ e.onpointerup=()=>{if(!p)return;const m=p.moved;p=null;o.up&&o.up(e);if(m)o.drop&&o.drop(e);else o.tap&&o.tap(e)};
+ e.onpointercancel=()=>{p=null;o.up&&o.up(e)};return e}
+function put(e,x,y){e.x=x;e.y=y;e.style.left=x+'%';e.style.top=y+'%'}
+const near=(a,b,d=17)=>Math.hypot(a.x-b.x,a.y-b.y)<d;
+const far=(e,x,y,d=25)=>Math.hypot(e.x-x,e.y-y)>d;
+/* drag item a onto item b */
+function onto(a,A,ax,ay,b,B,bx,by){E(b,B,bx,by,{s:70});E(a,A,ax,ay,{drag:true,drop:e=>near(e,els[b])&&win()})}
+function choice(list,right){list.forEach((t,i)=>E('c'+i,t,50,list.length>3?16+i*22:22+i*27,{box:true,tap:()=>t==right?win():fail()}))}
+function type(ans){$('#stage').innerHTML='<div style="padding:20% 14px"><input id="in" autocomplete="off" autocapitalize="off" aria-label="Answer"><div class="row"><button class="main" id="ok">Answer</button></div></div>';
+ const go=()=>{const v=$('#in').value.trim().toLowerCase();if(v)v==ans?win():fail()};$('#ok').onclick=go;$('#in').onkeydown=e=>e.key=='Enter'&&go()}
+/* words inside the instruction can be tapped */
+const Q=(k,f)=>{const e=$('#k_'+k);els[k]=e;e.onclick=f};
+const k=(n,t)=>`<span id="k_${n}">${t}</span>`;
+const scatter=(n,f)=>{const pos=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++)pos.push([14+c*24,14+r*24]);pos.sort(()=>Math.random()-.5);for(let i=0;i<n;i++)f(i,...pos[i])};
+function hold(ms){let t;return{down:()=>t=setTimeout(win,ms),up:()=>clearTimeout(t)}}
+function tilt(need,target){$('#stage').insertAdjacentHTML('beforeend','<input type="range" id="rot" min="0" max="180" value="0" aria-label="Turn the room" style="position:absolute;bottom:8px;left:5%;width:90%">');$('#rot').oninput=e=>{const v=+e.target.value;els[target].style.transform=`translate(-50%,-50%) rotate(${v}deg)`;if(Math.abs(v-need)<6)win()}}
+
+let idle;
+function mood(m,text){const d=$('.say .dev');if(d){d.classList.remove('laugh','rage','bored');void d.offsetWidth;if(m)d.classList.add(m)}if(text&&$('#st'))$('#st').textContent=text}
+function nap(){clearTimeout(idle);idle=setTimeout(()=>{if(G&&!G.over&&G.i!=3)mood('bored','🥱 Stuck already? The 💡 button is right there.')},25000)}
+addEventListener('pointerdown',nap);
+/* boss battles: each phase calls the next */
+function phases(list){let n=0;const go=()=>{timers.forEach(clearInterval);timers=[];els={};$('#stage').innerHTML='';const [q,setup]=list[n];$('#q').textContent=q;$('.hp').textContent='Boss health '+'❤️'.repeat(list.length-n);setup(()=>{snd([300,450]);++n<list.length?go():win()})};go()}
+/* ---------- 50 levels: [instruction, hint, setup] ---------- */
+const L=[
+['Tap the BIGGEST.','Biggest what? Trust your eyes.',()=>{E('a','9999',25,45,{s:20,tap:fail});E('b','1',68,45,{s:150,tap:win})}],
+['Find the key. 🔑','Rocks can be moved.',()=>{E('key','🔑',60,55,{s:40,tap:win});E('rock','🪨',60,55,{s:110,drag:true})}],
+[`Tap the ${k('d','devil')}.`,'Read the sentence again. Tap a word.',()=>{E('f','😈',50,50,{s:110,tap:fail});Q('d',win)}],
+['Do NOTHING. I dare you.','Hands off for 6 seconds.',()=>{E('b','PRESS ME',50,50,{box:true,tap:fail});after(6000,win)}],
+['Make it night. 🌙','Where does the sun go in the evening?',()=>{E('sea','🌊🌊🌊🌊',50,82);E('sun','☀️',50,25,{s:80,drag:true,drop:e=>e.y>68&&win()})}],
+['Catch the invisible ghost.','It hides near the lower left.',()=>{E('g','👻',25,72,{s:70,hide:true,tap:win});every(2500,()=>{els.g.style.opacity=.25;after(150,()=>els.g.style.opacity=0)})}],
+['Type the answer.','Do exactly what it says.',()=>type('the answer')],
+['Wake the sleeping devil.','Drag something noisy to him.',()=>onto('a','⏰',22,80,'d','😴',60,35)],
+['Tap the RED one.','Colour, not spelling.',()=>{E('a','<b style="color:#3b82f6">RED</b>',50,32,{box:true,tap:fail});E('b','<b style="color:#ff2a2a">BLUE</b>',50,66,{box:true,tap:win})}],
+['Save the cat from the fire!','Clouds carry water.',()=>{E('cat','🐈',20,75);onto('r','🌧️',25,18,'f','🔥',70,70)}],
+['Open the door.','It is a sliding door.',()=>{E('out','🌄',50,48,{s:70});E('door','🚪',50,48,{s:150,drag:true,tap:fail,drop:e=>far(e,50,48)&&win()})}],
+['How many devils are here? Count ALL of them.','Something is hiding behind the box. Answer: 6.',()=>{$('#stage').innerHTML='<div style="font-size:44px;padding-top:30px">😈 😈 😈<br>😈 😈</div><div id="bx" style="font-size:60px">📦</div><input id="in" inputmode="numeric" aria-label="Answer" style="width:60%"><button class="main" id="ok">Answer</button>';$('#bx').onclick=()=>$('#bx').textContent='😈';$('#ok').onclick=()=>$('#in').value.trim()=='6'?win():fail()}],
+['Shut the devil’s mouth.','Press and hold it.',()=>{E('face','👿',50,28,{s:100});E('m','👄',50,66,{s:80,...hold(2000)})}],
+['Get the apple down. 🍎','Shake the tree.',()=>{let n=0,last=50;E('t','🌳',50,55,{s:170,drag:true,move:e=>{if(Math.abs(e.x-last)>8){last=e.x;if(++n>5)win()}}});E('a','🍎',56,45,{s:34})}],
+['The devil is too hot. Cool him.','Ice, not fire.',()=>{E('x','🌶️',80,80,{drag:true,drop:e=>near(e,els.d)&&fail()});onto('i','🧊',20,80,'d','🥵',50,35)}],
+['Find the odd soul.','One is upside down.',()=>scatter(16,(i,x,y)=>E('s'+i,i?'🙂':'🙃',x,y,{s:38,tap:i?fail:win}))],
+['I come once in a minute, twice in a moment, never in a thousand years. Which letter?','Look at the words, not the time.',()=>type('m')],
+['Tap from smallest to largest.','Negative numbers are smallest.',()=>{let n=0;[[3,25,25],[-8,70,30],[0,45,55],[-1,22,75],[12,75,72]].forEach(([v,x,y])=>E('n'+v,v,x,y,{box:true,tap:e=>{if(v!=[-8,-1,0,3,12][n])return fail();e.style.opacity=.2;if(++n==5)win()}}))}],
+['The fish cannot breathe!','Home is a bowl of water.',()=>onto('f','🐠',25,20,'b','🫙',65,70)],
+[`Tap NEXT to win. (Level ${k('n','20')})`,'The button lies. Look at the number.',()=>{E('b','NEXT ➜',50,55,{box:true,tap:fail});Q('n',win)}],
+['Switch on the light.','What is behind the painting?',()=>{E('bulb','💡',50,18);E('sw','🔘',70,62,{tap:win});E('p','🖼️',70,62,{s:110,drag:true})}],
+['Escape the cage!','Bend the bars apart.',()=>{E('me','🧍',50,55,{s:80});const chk=()=>{if(far(els.a,38,50,20)&&far(els.b,62,50,20))win()};E('a','┃',38,50,{s:200,drag:true,drop:chk});E('b','┃',62,50,{s:200,drag:true,drop:chk})}],
+['Turn the room upside down.','Use the slider all the way.',()=>{E('r','🏠🔑',50,45,{s:70});tilt(180,'r')}],
+['Catch the shy button.','Do not give up. Keep tapping.',()=>{let n=0;E('b','WIN',50,50,{box:true,tap:e=>{if(++n>5)return win();put(e,20+rnd(60),15+rnd(70));snd([300])}})}],
+['Cut the devil’s power.','Pull the plug out, far away.',()=>{E('s','🔲',30,40,{s:70});E('tv','📺😈',65,20);E('p','🔌',30,40,{drag:true,drop:e=>far(e,30,40,35)&&win()})}],
+['One door is safe. Choose.','Lions that have not eaten for 3 years…',()=>choice(['🔥 Room of fire','🦁 Lions unfed for 3 years','🔫 Room of armed bandits'],'🦁 Lions unfed for 3 years')],
+['“Give me your SOLE!” says the devil. He cannot spell.','A sole is under a shoe.',()=>{E('h','❤️',80,78,{drag:true,drop:e=>near(e,els.d)&&fail()});onto('s','👟',22,78,'d','😈',50,30)}],
+['The key is where you go when you are stuck.','You already found it.',()=>{E('c','🧰',50,50,{s:110,tap:fail});G.onHint=win}],
+['Stop the clock between 6.0 and 7.2. The devil’s number.','Watch, then tap just after 6.',()=>{let t=0;E('c','0.0',50,35,{s:80});every(100,()=>{t=(t+1)%100;els.c.textContent=(t/10).toFixed(1)});E('b','STOP',50,72,{box:true,tap:()=>t>=60&&t<=72?win():fail()})}],
+['Make him eat his words.','The speech bubble is draggable.',()=>{E('d','👹',50,68,{s:110});E('w','💬 “Never!”',50,22,{box:true,drag:true,drop:e=>near(e,els.d,22)&&win()})}],
+['Read LIVE backwards. What are you dealing with?','E… V…',()=>type('evil')],
+['Grab all the escaping souls!','Tap all five.',()=>{let n=0;for(let i=0;i<5;i++)E('g'+i,'👻',20+i*15,30+i%2*30,{tap:e=>{e.remove();if(++n==5)win()}});every(900,()=>document.querySelectorAll('#stage .it').forEach(e=>put(e,12+rnd(76),12+rnd(76))))}],
+['Put out the candle. No breathing on your phone.','Swipe quickly across the flame.',()=>{E('c','🕯️',50,60,{s:130});E('f','🔥',50,34,{s:60,tap:fail,swipe:d=>d>50&&win()})}],
+['Grow the plant.','It needs water AND sunlight.',()=>{const got=new Set();E('pot','🪴',50,72,{s:100});[['r','🌧️',22],['s','☀️',78]].forEach(([n,c,x])=>E(n,c,x,18,{drag:true,drop:e=>{if(near(e,els.pot,22)){got.add(n);e.style.opacity=.3;if(got.size==2)win()}}}))}],
+['Tap the middle of DEVIL.','The word, not the screen.',()=>{[...'DEVIL'].forEach((c,i)=>E('l'+i,c,18+i*16,25,{tap:i==2?win:fail}));E('x','🎯',50,60,{s:90,tap:fail})}],
+['1=3, 2=3, 3=5, 4=4, 5=4. So 6=?','Spell each number and count.',()=>type('3')],
+['Touch the devil’s LEFT horn.','HIS left, not yours.',()=>{E('d','😐',50,55,{s:130});E('a','🔺',30,28,{tap:fail});E('b','🔺',70,28,{tap:win})}],
+['You are tied up. Get free.','Bring the scissors to the rope.',()=>onto('s','✂️',20,20,'r','🪢',55,65)],
+['One coin is fake.','Look for a slightly paler one.',()=>scatter(12,(i,x,y)=>{E('s'+i,'🪙',x,y,{s:44,tap:i?fail:win});if(!i)els.s0.style.filter='grayscale(.55)'})],
+['The gate is shut. The devil expects manners.','The magic word.',()=>type('please')],
+['Remember the order, then repeat it.','Say the pictures aloud.',()=>{const c=['💀','🦇','🕷️','🔥'],order=[0,1,2,3].sort(()=>Math.random()-.5);G.order=order;let n=0;E('show',order.map(i=>c[i]).join(' '),50,30,{s:40});c.forEach((v,i)=>E('b'+i,v,14+i*24,70,{tap:()=>{if(els.show.textContent!='?')return;if(i!=order[n])return fail();if(++n==4)win()}}));after(3000,()=>els.show.textContent='?')}],
+['Put exactly 10 in the cauldron.','7 and 3.',()=>{let sum=0;E('p','🍲',50,72,{s:110});[7,5,3,8].forEach((v,i)=>E('n'+v,v,14+i*24,22,{box:true,drag:true,drop:e=>{if(!near(e,els.p,22))return;sum+=v;e.remove();if(sum==10)win();else if(sum>10)fail()}}))}],
+['Blind the devil with gold.','One coin for each eye.',()=>{E('d','👁️ 👁️',50,35,{s:60});const chk=()=>{const a=els.a,b=els.b,l={x:36,y:35},r={x:64,y:35};if(near(a,l,13)&&near(b,r,13)||near(a,r,13)&&near(b,l,13))win()};['a','b'].forEach((n,i)=>E(n,'🪙',30+i*40,80,{drag:true,drop:chk}))}],
+['Steal the treasure when he is not looking.','Wait for closed eyes.',()=>{let look=true;E('d','👀',50,28,{s:80});E('t','💰',50,68,{s:90,tap:()=>look?fail():win()});every(1300,()=>{look=!look;els.d.textContent=look?'👀':'😌'})}],
+['Who stole the soul? Find the clue first.','Move the rug. Who has no legs?',()=>{E('n','Note: “The thief has no legs.”',50,62,{s:15,box:true});E('rug','🟫',50,62,{s:220,drag:true});['🤡','👻','🧟'].forEach((v,i)=>E('w'+i,v,22+i*28,18,{tap:i==1?win:fail}))}],
+['Make SEVEN even.','Remove one letter.',()=>{[...'SEVEN'].forEach((c,i)=>E('l'+i,c,18+i*16,40,{s:56,drag:true,drop:e=>{if(far(e,18+i*16,40))i?fail():win()}}))}],
+['The devil’s PIN is 666. Enter it upside down.','Rotate each 6.',()=>type('999')],
+['Help the girl cross.','Fill the gap with the plank.',()=>{E('g','🧒',10,48);E('l','🟫🟫',20,62,{s:34});E('r','🟫🟫',80,62,{s:34});E('gap','🕳️',50,62);E('p','🪵',50,15,{s:70,drag:true,drop:e=>near(e,els.gap,12)&&win()})}],
+[`Tap ${k('z','nothing')}.`,'It is written right there.',()=>{E('a','⭕',35,45,{tap:fail});E('b','⬛',65,45,{tap:fail});Q('z',win)}],
+['FINAL BOSS. Banish me… if you can.','1: drag the mirror to him. 2: hold the shield. 3: name your true master, written below.',()=>{
+ const p3=()=>{$('#q').textContent='“WHO made this world? Tap the name!”';$('#stage').innerHTML='';E('a','LUCIFER',50,25,{box:true,tap:fail});E('b','NOBODY',50,48,{box:true,tap:fail});E('c','DEEPAK VISHWAKARMA',50,75,{box:true,tap:win})};
+ const p2=()=>{$('#q').textContent='“Enough! FIRE!” Hold the shield.';$('#stage').innerHTML='';E('f','🔥😡🔥',50,25);let t;E('s','🛡️',50,70,{s:100,down:()=>t=setTimeout(p3,2500),up:()=>clearTimeout(t)});timers.push(0)};
+ E('d','😈',50,30,{s:130,tap:fail});E('m','🪞',20,82,{drag:true,drop:e=>near(e,els.d,22)&&p2()})}]
+];
+L.push(
+['BOSS: The Ember Lord','Water first. Then look behind the cloud.',()=>phases([
+ ['“I am made of fire. Fight me!”',nx=>{E('d','😈🔥',50,30,{s:80});E('s','🗡️',22,80,{drag:true,drop:e=>near(e,els.d,22)&&fail()});E('w','💧',78,80,{drag:true,drop:e=>near(e,els.d,22)&&nx()})}],
+ ['“You will never find my crown!”',nx=>{E('c','👑',68,30,{tap:nx});E('cl','☁️',68,30,{s:120,drag:true})}]])],
+['BOSS: The Mirror Demon','One face differs. Then spell DEVIL from right to left.',()=>phases([
+ ['“Which of us is the real one?”',nx=>{const real=rnd(9);for(let i=0;i<9;i++)E('m'+i,i==real?'👿':'😈',22+i%3*28,22+(i/3|0)*28,{tap:i==real?nx:fail})}],
+ ['“My mirror shows DEVIL backwards. Type what it says.”',nx=>{$('#stage').innerHTML='<div style="padding:25% 14px"><input id="in" autocapitalize="off" aria-label="Answer"><div class="row"><button class="main" id="ok">Answer</button></div></div>';$('#ok').onclick=()=>$('#in').value.trim().toLowerCase()=='lived'?nx():fail()}]])],
+['BOSS: The Time Keeper','Earliest time first. Then slide all the way.',()=>phases([
+ ['“Touch my clocks, earliest first.”',nx=>{let n=0;[['🕘 9:00',50,25],['🕒 3:00',50,50],['🕕 6:00',50,75]].forEach(([t,x,y],i)=>E('c'+i,t,x,y,{box:true,tap:()=>{if(i!=[1,2,0][n])return fail();if(++n==3)nx()}}))}],
+ ['“Make my sand run backwards.”',nx=>{E('h','⏳',50,45,{s:110});tilt(180,'h');$('#rot').oninput=e=>{els.h.style.transform=`translate(-50%,-50%) rotate(${e.target.value}deg)`;if(e.target.value>174)nx()}}]])],
+['BOSS: The Soul Collector','Souls go to the light. Contracts burn.',()=>phases([
+ ['“These souls are MINE.” Free them.',nx=>{let n=0;E('sun','🌟',50,20,{s:80});[20,50,80].forEach((x,i)=>E('g'+i,'👻',x,75,{drag:true,drop:e=>{if(near(e,els.sun,22)){e.remove();if(++n==3)nx()}}}))}],
+ ['“Now sign my contract. You have no choice.”',nx=>{E('y','YES',28,25,{box:true,tap:fail});E('o','OK',72,25,{box:true,tap:fail});E('f','🔥',50,80,{s:70});E('c','📜',50,50,{s:80,tap:fail,drag:true,drop:e=>near(e,els.f,18)&&nx()})}]])]
+);
+const SECRET=[3,16,23,36,44];
+const LINK='https://claude.ai/artifact/Y19W1VLLTXobyLW9rUmo1q';
+
+/* ---------- screens ---------- */
+const today=()=>new Date().toLocaleDateString('en-CA');
+const dailyNo=()=>[...today()].reduce((a,c)=>(a*31+c.charCodeAt(0))%9973,7)%49;
+const nDone=()=>Object.keys(S.done).filter(k=>k<50).length;
+function page(h){clearTimeout(idle);clear();G=null;$('#msg')?.remove();app.innerHTML=h;scrollTo(0,0)}
+const on=(id,f)=>{$('#'+id).onclick=()=>{snd([220]);f()}};
+const back='<div class="col"><button id="home">Main menu</button></div>';
+function home(){page(`<h1>DEVIL’S MIND</h1>${DEV}<p>“Fifty tricks. You will fall for most of them.”</p>${CR}<div class="col">
+<button class="main" id="play">${nDone()?'Continue':'Play'} (level ${Math.min(S.open,50)})</button><button id="lv">Levels</button><button id="day" ${S.daily==today()?'disabled':''}>${S.daily==today()?'Daily challenge complete ✓':'Daily challenge (+200)'}</button><button id="ach">Achievements</button><button id="ab">About</button><div class="row"><button id="mu">${S.mute?'🔇 Effects off':'🔊 Effects on'}</button><button id="mz">${S.nomusic?'🔇 Music off':'🎵 Music on'}</button></div></div><p>Score ${S.score}. Solved ${nDone()}/50.</p>`);
+ on('play',()=>play(Math.min(S.open,50)-1));on('lv',levels);on('day',()=>play(dailyNo(),true));on('ach',achieve);on('ab',about);on('mu',()=>{S.mute=!S.mute;save();home()});on('mz',()=>{S.nomusic=!S.nomusic;save();home()});let pokes=0;$('.dev').onclick=()=>{laugh();if(++pokes==6){S.poked=true;save();$('.dev').classList.add('rage')}else $('.dev').classList.add('laugh')}}
+function levels(){const cur=Math.min(S.open,50)-1;let h='';const node=(i,label,cls,open,x)=>`<button id="l${i}" class="node ${cls}" style="left:${x}px" ${open?'':'disabled'}>${label}</button>`;
+ for(let i=0;i<50;i++){if(i%10==0)h+=`<h2>${['Ash Gate','Bone Forest','Blood River','Shadow Keep','The Throne'][i/10]}</h2>`;const open=i<S.open;h+=node(i,open?(i==49?'👿 50':(S.done[i]?'✓':'')+(i+1)):'🔒',(S.done[i]?'main':'')+(i==cur?' now':''),open,Math.round(Math.sin(i*.9)*110));
+  if(i%10==9&&i<49){const b=50+(i-9)/10;h+=node(b,(S.done[i]?(S.done[b]?'🏆':'👹')+' Boss':'🔒 Boss'),'boss'+(S.done[b]?' main':''),S.done[i],0)}}
+ page(`<h2>The road to hell</h2>${back.replace('id="home"','id="top"')}<div class="map">${h}</div>${back}`);L.forEach((_,i)=>on('l'+i,()=>play(i)));on('home',home);on('top',home);$('.now')?.scrollIntoView?.({block:'center'})}
+function achieve(){const A=[['First blood','Solve 1 level',nDone()>=1],['Trickster','Solve 10',nDone()>=10],['Demon hunter','Solve 25',nDone()>=25],['Devil slayer','Beat the final boss',S.done[49]],['Sharp mind','5 first-try wins in a row, no hints',S.clean>=5||S.sharp],['Stubborn','Fail 20 times',S.fails>=20],['Boss breaker','Win all 4 boss battles',[50,51,52,53].every(i=>S.done[i])],['Hard as hell','Solve levels 29, 41 and 45',[28,40,44].every(i=>S.done[i])],['Pure mind','9 new solves in a row without hints',S.pure],['Grave robber','Find a secret skull',S.found.length>0],['Skull king','Find all 5 secret skulls',S.found.length>=5],['???',S.poked?'You poked the devil':'A secret on the main menu',S.poked]];
+ page(`<h2>Achievements</h2><div class="col">${A.map(a=>`<button disabled style="opacity:${a[2]?1:.35}">${a[2]?'🏆':'🔒'} ${a[0]}<br><small>${a[1]}</small></button>`).join('')}</div>${back}`);on('home',home)}
+let sure=false;
+function about(){sure=false;page(`<h2>About</h2>${DEV}<p>Devil’s Mind is a puzzle game of 50 tricks. Tap, drag, hold, swipe and read very carefully. Hints cost one 💡; you earn one every 5 new levels.</p>${CR}<div class="col">${S.done[49]?'<button class="main" id="end">Completion screen</button>':''}<button id="rs">Reset progress</button></div>${back}`);
+ if(S.done[49])on('end',finale);on('rs',()=>{if(!sure){sure=true;$('#rs').textContent='Tap again to erase everything';return}S=fresh();save();home()});on('home',home)}
+function finale(){page(`<h1>YOU WIN</h1><p>“Impossible… you beat the devil himself.”</p>${DEV}<h2>Score ${S.score}</h2>${CR}<div class="col"><button class="main" id="sh">Challenge a friend</button></div><p id="st"></p>${back}`);rain('👑');on('sh',()=>share(`I beat all of Devil's Mind with ${S.score} points. Can you?`));on('home',home)}
+function share(t,i){if(i!=null)t+=' '+LINK+'#level-'+(i+1);const show=()=>{if($('#st'))$('#st').textContent='Copy and send: '+t};try{if(navigator.share)navigator.share({text:t}).catch(show);else navigator.clipboard.writeText(t).then(()=>{$('#st').textContent='Copied. Paste it to a friend.'},show)}catch(e){show()}}
+
+function play(i,daily){page(`<div class="row"><button id="home">☰ Menu</button><button id="hint">💡 ${S.hints}</button><button id="re">↻ Restart</button><button id="sh">📤 Dare</button></div><h2>${daily?'Daily challenge':i>49?'Boss battle':i==49?'Final boss':'Level '+(i+1)}</h2>${i>49?'<p class="hp"></p>':''}<p id="q">${L[i][0]}</p><div id="stage"></div><div class="say">${DEV}<p id="st">“Go on. Try.”</p></div>`);
+ els={};G={i,daily,over:false,tries:0,hinted:false,onHint:null};L[i][2]();nap();
+ if(SECRET.includes(i)&&!S.found.includes(i)){E('skull','💀',92,7,{s:20,tap:e=>{S.found.push(i);save();e.remove();snd([880,1175]);mood('rage','💀 Secret skull found! '+S.found.length+'/5')}});els.skull.style.opacity=.25}
+ on('home',home);on('re',()=>{const f=G.tries,h=G.hinted;play(i,daily);G.tries=f;G.hinted=h});on('sh',()=>share(`Devil's Mind: "${$('#q').textContent}" I dare you to solve it 😈`,i));
+ on('hint',()=>{if(G.onHint)return G.onHint();if(!G.hinted){if(!S.hints){$('#st').textContent='No hints left. Solve 5 new levels.';return}S.hints--;G.hinted=true;save();$('#hint').textContent='💡 '+S.hints}$('#st').textContent=L[i][1]})}
+function rain(c){for(let n=0;n<25;n++){const e=document.createElement('div');e.className='drop';e.textContent=c;e.style.left=rnd(95)+'vw';e.style.animationDelay=Math.random()+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}}
+const TAUNT=['HA! Too easy to fool.','My grandmother solves that one.','Was that your finger or your brain?','Delicious mistake!','Try using both brain cells.'];
+function fail(){if(!G||G.over)return;G.tries++;S.fails++;S.clean=0;save();laugh();mood('laugh','😂 '+TAUNT[rnd(TAUNT.length)]);const s=$('#stage');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
+function win(){if(!G||G.over)return;G.over=true;clear();const {i,daily,tries,hinted}=G;let pts=0;
+ if(daily){if(S.daily!=today()){S.daily=today();pts=200}}
+ else if(!S.done[i]&&(i>49||i<S.open)){pts=Math.max(30,(i>49?250:100)-tries*10-(hinted?30:0));S.done[i]=1;if(i<50){S.open=Math.max(S.open,i+2);if(nDone()%5==0)S.hints++}S.clean=tries||hinted?0:S.clean+1;if(S.clean>=5)S.sharp=true;S.nh=hinted?0:S.nh+1;if(S.nh&&S.nh%3==0)S.hints++;if(S.nh>=9)S.pure=true}
+ S.score+=pts;save();snd([392,523,659,880]);rain(['🔥','💀','✨'][rnd(3)]);
+ mood('rage','No! NO!');const boss=!daily&&i%10==9&&i<49&&!S.done[50+(i-9)/10],nxt=i>49?(i-49)*10:i+1;
+ after(700,()=>{const d=document.createElement('div');d.id='msg';d.innerHTML=`<h2>${['Curses!','You cheated!','Impossible!','Fine. You win.'][rnd(4)]}</h2>${DEV.replace('class="dev"','class="dev rage"')}<p>${pts?'+'+pts+' points':'No new points'}</p><div class="col"><button class="main" id="nx">${i==49&&!daily?'See your victory':daily?'Main menu':boss?'Face the boss':'Next level'}</button><button id="ds">Dare a friend</button></div><p id="st2"></p>`;
+  $('#st').id='old';d.querySelector('#st2').id='st';document.body.appendChild(d);
+  on('nx',()=>daily?home():i==49?finale():boss?play(50+(i-9)/10):nxt<S.open?play(nxt):levels());on('ds',()=>share(`I just beat this Devil's Mind puzzle. Bet you can't 😈`,i))})}
+const dared=()=>{const m=location.hash.match(/^#level-(\d+)$/);return m&&L[m[1]-1]?m[1]-1:null};
+addEventListener('hashchange',()=>{if(dared()!=null)play(dared())});
+page(`<div style="padding-top:12vh"><h1>DEVIL’S MIND</h1>${DEV}<p>Summoning…</p>${CR}</div>`);setTimeout(()=>dared()!=null?play(dared()):home(),800);
+</script>
+<script src="native.js"></script>
+</body>
+</html>
